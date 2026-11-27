@@ -1,0 +1,16 @@
+{
+  "name": "brickswarm-sim-videos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Beat-synced satisfying simulation videos for BrickSwarm social posts",
+  "main": "make-video.js",
+  "scripts": {
+    "video": "node make-video.js",
+    "list": "node make-video.js --list",
+    "demo-track": "node demo-track.js out/demo-128.wav"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.65"
+  }
+}
