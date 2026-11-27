@@ -93,7 +93,7 @@ function resolve(opts) {
     background: R.pick(['plain', 'stars', 'rays', 'dots']),
     punch: R.range(0.015, 0.035),
     shake: R.range(4, 10),
-    finaleText: R.pick(FINALE[mode]),
+    finaleText: R.pick((FINALE[mode] || [''])),
     watermark: opts.watermark || '',
     counter: !!opts.counter,
     flash: 0.5,
@@ -104,7 +104,7 @@ function resolve(opts) {
     twist: R.pick([0.05, 0.08, 0.12, 0.18]), spin: R.range(0.5, 0.9) * (R() < 0.5 ? -1 : 1),
     gap: R.pick([0.32, 0.4, 0.48]), colorMode: 'gradient', colorCycles: R.pick([3, 4, 5]), glowScale: 0.22,
     background: 'plain', depthFade: 0, heroPx: 13, screenR0: 820, screenR1: 820, centerY: 0.5,
-    shake: 0, punch: R.range(0.008, 0.015), flash: 0.18,
+    shake: 0, punch: R.range(0.008, 0.015), flash: 0.18, finaleHold: 4.3,
   });
   if (mode === 'fill') {
     const cannons = battle ? 2 : R.pick([2, 2, 3]);

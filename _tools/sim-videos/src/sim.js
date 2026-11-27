@@ -166,11 +166,15 @@ function buildWorld(cfg, bm, shape) {
   }
 
   function planEscape(b, t, x, y, k) {
-    const gc = cfg.gap / 2, vd = desired(t) * 1.1;
-    let gi = lowerBound(gridT, t + cfg.minDt);
+    const gc = cfg.gap / 2;
+    // behind schedule -> sprint: faster and allowed on 16th notes, so the ball always gets out in time
+    let due = 0; while (due < N && targetBreak[due] <= t) due++;
+    const behind = Math.max(0, due - k), sprint = behind > 1 || t > tEnd - 5;
+    const vd = desired(t) * 1.1 * (1 + 0.35 * Math.min(behind, 8));
+    let gi = lowerBound(gridT, t + (sprint ? 0.06 : cfg.minDt));
     let best = null, bestC = Infinity;
     for (let i = gi; i < gridT.length && gridT[i] <= t + cfg.maxDt * 1.5; i++) {
-      if (gridL[i] > 2) continue;
+      if (gridL[i] > (sprint ? 4 : 2)) continue;
       const ta = gridT[i], a = gc + theta(k, ta), r = radius[k] * shape.r(gc);
       const px = r * Math.cos(a), py = r * Math.sin(a);
       const L = Math.hypot(px - x, py - y), s = L / (ta - t);
@@ -178,7 +182,10 @@ function buildWorld(cfg, bm, shape) {
       if (c < bestC) { bestC = c; best = [ta, px, py]; }
       if (s < vd * 0.45) break;
     }
-    if (!best) return false;
+    if (!best) { // past the last beat: still escape, just off-grid
+      const ta = t + 0.25, a = gc + theta(k, ta), r = radius[k] * shape.r(gc);
+      best = [ta, r * Math.cos(a), r * Math.sin(a)];
+    }
     addSeg(b, t, x, y, best[0], best[1], best[2], k, true);
     return true;
   }

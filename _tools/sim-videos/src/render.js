@@ -282,6 +282,10 @@ class Renderer {
     const { W, S, cfg, w, ctx } = this;
     if (cfg.mode === 'escape' && !cfg.counter) {
       if (cfg.hook) this.text(cfg.hook, W / 2, 255 * S, cfg.hook.length > 30 ? 44 : 50, light ? this.palA.textColor : '#ffffff', { glow: light ? 0 : 6 });
+      if (t > w.finaleT) { // the payoff
+        const u = Math.min(1, (t - w.finaleT) / 0.45), e = 1 - Math.pow(1 - u, 3);
+        this.text('ESCAPED!', W / 2, this.cy, 140 * (0.55 + 0.45 * e), light ? this.palA.textColor : '#ffffff', { alpha: e, glow: light ? 0 : 36 });
+      }
       return;
     }
     // soft scrim so the hook and counters stay readable over busy rings
