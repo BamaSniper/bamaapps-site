@@ -14,7 +14,8 @@ const { makeShape, SHAPES } = require('./src/shapes');
 const { PALETTES } = require('./src/palettes');
 const { buildWorld } = require('./src/sim');
 const { buildEraser } = require('./src/eraser');
-const build = (cfg, bm) => (cfg.mode === 'eraser' ? buildEraser(cfg, bm) : buildWorld(cfg, bm, makeShape(cfg.shape)));
+const { buildFill } = require('./src/fill');
+const build = (cfg, bm) => (cfg.mode === 'eraser' ? buildEraser(cfg, bm) : cfg.mode === 'fill' ? buildFill(cfg, bm) : buildWorld(cfg, bm, makeShape(cfg.shape)));
 const { Renderer } = require('./src/render');
 
 function parseArgs(argv) {
@@ -87,8 +88,9 @@ async function renderOne(o, seed, outDir) {
   const cfg = resolve({
     seed, mode: o.mode, palette: o.palette, dropPalette: o.dropPalette, shape: o.shape,
     rings: o.rings ? Number(o.rings) : 0, maxBalls: o.maxBalls ? Number(o.maxBalls) : 0,
-    hook: o.hook === true ? '' : o.hook, duration, watermark: o.watermark,
+    hook: o.hook === true ? '' : o.hook, duration, watermark: o.watermark, battle: o.battle, teams: o.teams,
   });
+  cfg.fps = fps;
   const name = o.name || `${cfg.mode}-${cfg.shape}-${cfg.palette}-s${seed}`;
   console.log(`\n▶ ${name}\n  mode=${cfg.mode} shape=${cfg.shape} palette=${cfg.palette} → drop=${cfg.dropPalette || 'none'} rings=${cfg.rings} rotation=${cfg.rotation} bg=${cfg.background}\n  hook="${cfg.hook}"`);
 
@@ -166,7 +168,7 @@ async function main() {
     for (const p of Object.values(PALETTES)) console.log(`  ${p.name.padEnd(18)} ${p.mood.padEnd(5)} drop→ ${p.drop}`);
     console.log('  (or use a mood: --palette neon | asmr | luxe | random)');
     console.log(`Shapes: ${SHAPES.join(', ')}, random`);
-    console.log('Modes: eraser, escape, swarm, random');
+    console.log('Modes: eraser, escape, fill, swarm, random');
     return;
   }
   const outDir = path.resolve(o.out || 'out');

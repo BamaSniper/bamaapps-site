@@ -6,6 +6,7 @@ const { PALETTES } = require('./palettes');
 const { TAU, LUT_N } = require('./shapes');
 const { lowerBound, rng } = require('./sim');
 const { drawEraser } = require('./eraser');
+const { drawFill } = require('./fill');
 
 const FONT_CANDIDATES = [
   ['/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf', 'SimHUD'],
@@ -99,9 +100,16 @@ class Renderer {
     let s = 0; for (let i = 0; i < 8; i++) s += this.w.D(t - i * 0.03); return s / 8;
   }
 
-  ringColor(k, t, m) {
+  teamColor(c) {
+    const h = (this.cfg.teamHex || ['#ff2d95', '#2f8cff'])[c];
+    const n = parseInt(h.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  ringColor(k, t, m, uOverride) {
     const cfg = this.cfg, N = this.w.N;
     const pick = (pal) => {
+      if (uOverride !== undefined) return cyc(pal.ringsRgb, uOverride);
       if (cfg.colorMode === 'bands') { const L = pal.ringsRgb.length; return pal.ringsRgb[(((k + Math.floor(t * cfg.drift * 4)) % L) + L) % L]; }
       // eraser: spread the gradient over the ~140 rings that are actually on screen
       const span = cfg.mode === 'eraser' ? 140 : N;
@@ -113,6 +121,7 @@ class Renderer {
 
   draw(t) {
     if (this.cfg.mode === 'eraser') return drawEraser(this, t);
+    if (this.cfg.mode === 'fill') return drawFill(this, t);
     const { ctx, W, H, S, cfg, w } = this;
     const pal = this.palA;
     const m = this.dropMix(t);

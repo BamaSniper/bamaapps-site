@@ -21,15 +21,23 @@ const HOOKS = {
     'Will it escape all {N} rings?',
   ],
   eraser: ['', '', '', 'Wait for the end', 'Watch till 0', 'Can it clear {N} rings?'],
+  fill: ['Let it all go', 'Wait till it fills up', 'Can it fill the circle?', 'So satisfying...', 'Wait for it...'],
+  battle: ['Which color wins?', 'Pick a side', 'Who fills it first?', 'Comment your winner'],
 };
-const FINALE = { swarm: ['FREE', 'SWARM!', 'ESCAPED'], escape: ['ESCAPED', 'FREE', 'OUT!'], eraser: [''] };
+const TEAM_COLORS = {
+  PINK: '#ff2d95', BLUE: '#2f8cff', RED: '#ff3b3b', GREEN: '#2ee86b', PURPLE: '#a24bff', YELLOW: '#ffd60a',
+  ORANGE: '#ff8a1f', CYAN: '#19e3ff', WHITE: '#f4f4f8', BLACK: '#3a3a44', GOLD: '#ffc93c', MINT: '#7dffcf',
+};
+const TEAM_PAIRS = [['PINK', 'BLUE'], ['RED', 'BLUE'], ['PURPLE', 'YELLOW'], ['ORANGE', 'CYAN'], ['GREEN', 'PINK'], ['GOLD', 'PURPLE']];
+const FINALE = { swarm: ['FREE', 'SWARM!', 'ESCAPED'], escape: ['ESCAPED', 'FREE', 'OUT!'], eraser: [''], fill: [''] };
 
 function resolve(opts) {
   const seed = opts.seed;
   const R = rng(seed);
   // eraser and escape follow the reference formats; swarm is opt-in (--mode swarm)
-  const mode = opts.mode && opts.mode !== 'random' ? opts.mode : R.pick(['eraser', 'eraser', 'escape']);
-  if (!['eraser', 'escape', 'swarm'].includes(mode)) throw new Error(`Unknown mode "${mode}". Options: eraser, escape, swarm`);
+  const mode = opts.mode && opts.mode !== 'random' ? opts.mode : R.pick(['eraser', 'eraser', 'escape', 'fill', 'fill']);
+  if (!['eraser', 'escape', 'fill', 'swarm'].includes(mode)) throw new Error(`Unknown mode "${mode}". Options: eraser, escape, fill, swarm`);
+  const battle = mode === 'fill' && (opts.battle !== undefined ? !!opts.battle : R() < 0.4);
 
   let palette = opts.palette;
   if (!palette || palette === 'random') palette = R.pick(Object.keys(PALETTES));
@@ -53,7 +61,7 @@ function resolve(opts) {
   // Counter-rotating patterns only read well on circles, where the gaps show the motion.
   const rotation = shape !== 'circle' ? R.pick(['uniform', 'spiral'])
     : mode === 'swarm' ? R.pick(['still', 'uniform']) : R.pick(['uniform', 'uniform', 'spiral']);
-  const hookT = R.pick(HOOKS[mode]);
+  const hookT = R.pick(HOOKS[battle ? 'battle' : mode]);
   const hook = opts.hook !== undefined ? opts.hook : hookT.replace('{N}', rings);
 
   const cfg = {
@@ -98,6 +106,27 @@ function resolve(opts) {
     background: 'plain', depthFade: 0, heroPx: 13, screenR0: 820, screenR1: 820, centerY: 0.5,
     shake: 0, punch: R.range(0.008, 0.015), flash: 0.18,
   });
+  if (mode === 'fill') {
+    const cannons = battle ? 2 : R.pick([2, 2, 3]);
+    let names = typeof opts.teams === 'string' ? opts.teams.split(',').map((x) => x.trim().toUpperCase()).slice(0, 2) : null;
+    const pair = R.pick(TEAM_PAIRS);
+    if (!names || names.length < 2) names = pair;
+    // a team named after a color gets that color; anything else (countries, LIKE/FOLLOW...) uses the pair's colors
+    const teamHex = names.map((nm, i) => TEAM_COLORS[nm] || TEAM_COLORS[pair[i]]);
+    Object.assign(cfg, {
+      battle, cannons, teamNames: battle ? names : null, teamHex: battle ? teamHex : null,
+      // the lead swings with the music; winner decided by the seed
+      battleSwing: R.range(0.14, 0.22), battleFreq: R.range(0.07, 0.13), battlePhase: R() * Math.PI * 2, battleBias: R.range(0.03, 0.06) * (R() < 0.5 ? -1 : 1),
+      arenaR: R.pick([440, 460, 480]), particleR: R.pick([5, 5.5, 6, 7]), fillFrac: R.range(0.74, 0.8),
+      armLen: R.range(0.55, 0.8), armSpin: R.range(0.5, 1.0),
+      armDir: Array.from({ length: cannons }, (_, i) => (i % 2 ? -1 : 1)), armMul: Array.from({ length: cannons }, () => R.range(0.7, 1.3)),
+      armPhase: Array.from({ length: cannons }, (_, i) => (i / cannons) * Math.PI * 2 + R.range(-0.3, 0.3)),
+      aimTwist: Array.from({ length: cannons }, () => R.range(-0.5, 0.5)), spread: R.range(0.08, 0.2),
+      sprayV: R.range(550, 900), gravity: R.pick([1400, 1800, 2200]), damping: 0.995, stiff: 0.85, substeps: 6,
+      hueSpeed: R.range(0.012, 0.03), showFill: R() < 0.5, centerY: 0.53,
+      glowScale: 0.7, shake: 0, punch: 0, flash: 0.3, background: R.pick(['plain', 'plain', 'stars']),
+    });
+  }
   if (mode === 'eraser') Object.assign(cfg, {
     coreR: R.pick([125, 135, 145]), coreLine: R.pick([9, 11, 13]), firstGap: R.pick([14, 20, 26]), outerR: 1180, ringSpacing: R.pick([6, 7, 8]),
     ringFill: R.pick([0.42, 0.5, 0.58]), colorMode: R.pick(['gradient', 'gradient', 'bands']), colorCycles: R.pick([0.7, 1, 1, 1.5]), glowScale: 0.45,

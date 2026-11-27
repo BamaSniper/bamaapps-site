@@ -13,9 +13,10 @@ and the palette flips (for example soft ASMR pastel → full neon) when the drop
 |---|---|
 | `eraser` (default) | A ball bounces inside a glowing center circle with a big countdown (500–1000). Every bounce fires a jagged beam shaped by the song's spectrum that cuts through hundreds of thin rings, and rings are removed from the outside in, so the field visibly collapses toward the core at the end. Final shockwave, then a radial audio visualizer. |
 | `escape` | "Will the ball escape 100 rings?" Tight follow-cam on one ball inside thick rainbow rings with staggered gaps; it escapes one ring at a time and chains through gaps on the drops. |
+| `fill` | "Let it all go" style: cannons on rotating arms spray thousands of glowing particles into a circle; real physics piles them up until it's full, then the wall bursts. Spray pulses on the beat. With `--battle` it's two teams with a live % split, the lead swings with the music, and a winner is announced. |
 | `swarm` (opt-in) | One ball breaks rings and every break spawns more balls; the swarm multiplies on the drop. |
 
-`--mode random` picks between eraser and escape.
+`--mode random` picks between eraser, escape and fill.
 
 ## Setup
 
@@ -60,7 +61,8 @@ A full 66s render takes about 4 minutes on 4 cores.
 | `--start s` / `--duration s` | Which part of the track to use. Must be over 60s unless `--allow-short` |
 | `--bpm n` / `--offset s` | Force tempo / first-beat time (if detection is off, or for silent renders) |
 | `--drops "a-b,c-d"` | Drop sections in seconds, for silent renders |
-| `--mode` | `eraser`, `escape`, `swarm`, `random` |
+| `--mode` | `eraser`, `escape`, `fill`, `swarm`, `random` |
+| `--battle` / `--teams "PINK,BLUE"` | Fill mode team battle. Color names (PINK BLUE RED GREEN PURPLE YELLOW ORANGE CYAN GOLD MINT WHITE BLACK) set the team colors; any other names (countries, LIKE/FOLLOW) get a contrasting pair |
 | `--palette` | A palette name, or a mood: `neon`, `asmr`, `luxe`, `random` |
 | `--drop-palette` | Palette to flip to on drops. `auto` (default pairing), `none`, a name, or a mood |
 | `--shape` | swarm only: `circle triangle square diamond pentagon hexagon octagon star star6 heart flower squircle gear blob random` |
