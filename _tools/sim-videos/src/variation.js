@@ -21,6 +21,7 @@ const HOOKS = {
     'Will it escape all {N} rings?',
   ],
   eraser: ['', '', '', 'Wait for the end', 'Watch till 0', 'Can it clear {N} rings?'],
+  multiply: ['One ball. For now.', 'The first catch changes everything', 'Wait for the explosion...', 'Watch it multiply', 'It only takes one', 'Wait till it pops'],
   fill: ['Let it all go', 'Wait till it fills up', 'Can it fill the circle?', 'So satisfying...', 'Wait for it...'],
   battle: ['Which color wins?', 'Pick a side', 'Who fills it first?', 'Comment your winner'],
 };
@@ -29,14 +30,14 @@ const TEAM_COLORS = {
   ORANGE: '#ff8a1f', CYAN: '#19e3ff', WHITE: '#f4f4f8', BLACK: '#3a3a44', GOLD: '#ffc93c', MINT: '#7dffcf',
 };
 const TEAM_PAIRS = [['PINK', 'BLUE'], ['RED', 'BLUE'], ['PURPLE', 'YELLOW'], ['ORANGE', 'CYAN'], ['GREEN', 'PINK'], ['GOLD', 'PURPLE']];
-const FINALE = { swarm: ['FREE', 'SWARM!', 'ESCAPED'], escape: ['ESCAPED', 'FREE', 'OUT!'], eraser: [''], fill: [''] };
+const FINALE = { swarm: ['FREE', 'SWARM!', 'ESCAPED'], escape: ['ESCAPED', 'FREE', 'OUT!'], eraser: [''], fill: [''], multiply: [''] };
 
 function resolve(opts) {
   const seed = opts.seed;
   const R = rng(seed);
   // eraser and escape follow the reference formats; swarm is opt-in (--mode swarm)
-  const mode = opts.mode && opts.mode !== 'random' ? opts.mode : R.pick(['eraser', 'eraser', 'escape', 'fill', 'fill']);
-  if (!['eraser', 'escape', 'fill', 'swarm'].includes(mode)) throw new Error(`Unknown mode "${mode}". Options: eraser, escape, fill, swarm`);
+  const mode = opts.mode && opts.mode !== 'random' ? opts.mode : R.pick(['multiply', 'multiply', 'multiply', 'eraser', 'escape', 'fill']);
+  if (!['multiply', 'eraser', 'escape', 'fill', 'swarm'].includes(mode)) throw new Error(`Unknown mode "${mode}". Options: multiply, eraser, escape, fill, swarm`);
   const battle = mode === 'fill' && (opts.battle !== undefined ? !!opts.battle : R() < 0.4);
 
   let palette = opts.palette;
@@ -106,6 +107,21 @@ function resolve(opts) {
     background: 'plain', depthFade: 0, heroPx: 13, screenR0: 820, screenR1: 820, centerY: 0.5,
     shake: 0, punch: R.range(0.008, 0.015), flash: 0.18, finaleHold: 4.3,
   });
+  if (mode === 'multiply') {
+    const pr = R.pick([2.2, 2.5, 2.8, 3.2]), arenaR = 470;
+    const target = Math.round((0.8 * Math.pow(arenaR / pr, 2)) / 1000) * 1000;
+    Object.assign(cfg, {
+      obstacle: opts.obstacle || R.pick(['bracket', 'fan3', 'fan3', 'fan2', 'cross', 'bar', 'boxes']),
+      arenaR, particleR: pr, target, overshoot: R.range(1.22, 1.35),
+      minCatchT: R.range(2, 3.5), maxCatchT: R.range(5, 7), pressureTime: R.range(5, 7), growth: R.range(1.15, 1.45), doubleEvery: R.pick([1, 1, 2]), burstCap: R.pick([256, 512, 1024]),
+      ballSpeed: R.range(800, 1100), gravity: R.pick([1400, 1900, 2400]), restitution: 0.93, splitV: R.range(120, 260),
+      damping: 0.998, stiff: 0.8, substeps: 4,
+      rpm0: R.range(8, 14), rpm1: R.range(26, 40), rpmBoost: R.range(4, 9), dir: R() < 0.5 ? -1 : 1,
+      colorBy: 'birth', hueSpeed: R.range(0.06, 0.12), centerY: 0.5,
+      cta: opts.cta || '', bladeLabel: opts.label || '',
+      glowScale: 0.55, shake: 0, punch: 0, flash: 0.25, background: R.pick(['plain', 'plain', 'stars']),
+    });
+  }
   if (mode === 'fill') {
     const cannons = battle ? 2 : R.pick([2, 2, 3]);
     let names = typeof opts.teams === 'string' ? opts.teams.split(',').map((x) => x.trim().toUpperCase()).slice(0, 2) : null;

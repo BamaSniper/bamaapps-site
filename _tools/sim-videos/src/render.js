@@ -7,6 +7,7 @@ const { TAU, LUT_N } = require('./shapes');
 const { lowerBound, rng } = require('./sim');
 const { drawEraser } = require('./eraser');
 const { drawFill } = require('./fill');
+const { drawMultiply } = require('./multiply');
 
 const FONT_CANDIDATES = [
   ['/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf', 'SimHUD'],
@@ -122,6 +123,7 @@ class Renderer {
   draw(t) {
     if (this.cfg.mode === 'eraser') return drawEraser(this, t);
     if (this.cfg.mode === 'fill') return drawFill(this, t);
+    if (this.cfg.mode === 'multiply') return drawMultiply(this, t);
     const { ctx, W, H, S, cfg, w } = this;
     const pal = this.palA;
     const m = this.dropMix(t);
