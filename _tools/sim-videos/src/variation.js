@@ -47,7 +47,10 @@ function resolve(opts) {
   if (!SHAPES.includes(shape)) throw new Error(`Unknown shape "${shape}". Options: ${SHAPES.join(', ')}`);
 
   const rings = opts.rings || (mode === 'swarm' ? R.pick([60, 80, 100, 120]) : R.pick([50, 60, 75, 100]));
-  const rotation = R.pick(shape === 'circle' && mode === 'swarm' ? ['still', 'uniform'] : ['uniform', 'alternate', 'spiral', 'wave', 'random']);
+  // Non-circular rings must turn together (or twist gradually) or the nesting turns into a tangle.
+  // Counter-rotating patterns only read well on circles, where the gaps show the motion.
+  const rotation = shape !== 'circle' ? R.pick(['uniform', 'spiral'])
+    : mode === 'swarm' ? R.pick(['still', 'uniform']) : R.pick(['uniform', 'alternate', 'spiral', 'wave', 'random']);
   const hookT = R.pick(HOOKS[mode]);
   const hook = opts.hook !== undefined ? opts.hook : hookT.replace('{N}', rings);
 
