@@ -9,12 +9,13 @@ and the palette flips (for example soft ASMR pastel → full neon) when the drop
 
 ## Formats
 
-| Mode | What happens | On-screen |
-|---|---|---|
-| `swarm` | One ball breaks rings. Every ring it breaks spawns more balls, and on the drop the swarm multiplies | `RINGS ↓` and `BALLS ↑` counters |
-| `escape` | The camera follows one ball through rotating rings with gaps; it escapes one ring at a time, chaining through gaps during drops | big `RINGS LEFT` counter |
+| Mode | What happens |
+|---|---|
+| `eraser` (default) | A ball bounces inside a glowing center circle with a big countdown (500–1000). Every bounce fires a jagged beam shaped by the song's spectrum that cuts through hundreds of thin rings, and rings are removed from the outside in, so the field visibly collapses toward the core at the end. Final shockwave, then a radial audio visualizer. |
+| `escape` | "Will the ball escape 100 rings?" Tight follow-cam on one ball inside thick rainbow rings with staggered gaps; it escapes one ring at a time and chains through gaps on the drops. |
+| `swarm` (opt-in) | One ball breaks rings and every break spawns more balls; the swarm multiplies on the drop. |
 
-Each video ends with a "FREE / ESCAPED" finale: the last ring shatters and everything flies off screen.
+`--mode random` picks between eraser and escape.
 
 ## Setup
 
@@ -59,11 +60,11 @@ A full 66s render takes about 4 minutes on 4 cores.
 | `--start s` / `--duration s` | Which part of the track to use. Must be over 60s unless `--allow-short` |
 | `--bpm n` / `--offset s` | Force tempo / first-beat time (if detection is off, or for silent renders) |
 | `--drops "a-b,c-d"` | Drop sections in seconds, for silent renders |
-| `--mode` | `swarm`, `escape`, `random` |
+| `--mode` | `eraser`, `escape`, `swarm`, `random` |
 | `--palette` | A palette name, or a mood: `neon`, `asmr`, `luxe`, `random` |
 | `--drop-palette` | Palette to flip to on drops. `auto` (default pairing), `none`, a name, or a mood |
-| `--shape` | `circle triangle square diamond pentagon hexagon octagon star star6 heart flower squircle gear blob random` |
-| `--rings n` | Number of rings (default varies 50–120) |
+| `--shape` | swarm only: `circle triangle square diamond pentagon hexagon octagon star star6 heart flower squircle gear blob random` |
+| `--rings n` | Number of rings (eraser 500–1000, escape 50–100) |
 | `--max-balls n` | Swarm size at the end (default 1000–2000) |
 | `--hook "text"` | Top caption (default picks one per mode); `--hook` alone hides it |
 | `--watermark "@handle"` | Small text under the counter |

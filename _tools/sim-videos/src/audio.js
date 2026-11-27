@@ -10,6 +10,7 @@ const SR = 22050;
 const N_FFT = 1024;
 const HOP = 256;
 const TABLE_HZ = 100;
+const SPEC_BANDS = 48;
 // an STFT frame is stamped at its start, but an attack shows up in the flux once it is inside the window
 const LATENCY = (N_FFT * 0.65) / SR;
 
@@ -63,6 +64,9 @@ function analyze(file, { start = 0, duration = 0, bpm = 0, offset = null } = {})
   let prev = new Float64Array(half);
   const flux = new Float64Array(nFrames), low = new Float64Array(nFrames), rms = new Float64Array(nFrames);
   const lowBins = Math.ceil(160 / (SR / N_FFT));
+  // log-spaced spectrum bands (40 Hz .. 10 kHz) for audio-shaped visuals
+  const NB = SPEC_BANDS, spec = new Float32Array(nFrames * NB);
+  const edges = Array.from({ length: NB + 1 }, (_, i) => Math.max(1, Math.round((40 * Math.pow(10000 / 40, i / NB)) / (SR / N_FFT))));
   for (let f = 0; f < nFrames; f++) {
     const o = f * HOP;
     let e = 0;
@@ -78,6 +82,7 @@ function analyze(file, { start = 0, duration = 0, bpm = 0, offset = null } = {})
       if (d > 0) { fl += d; if (k <= lowBins) lo += d; }
     }
     flux[f] = fl; low[f] = lo; prev = cur;
+    for (let b = 0; b < NB; b++) { let m = 0; const e1 = Math.max(edges[b] + 1, edges[b + 1]); for (let k = edges[b]; k < e1 && k < half; k++) m = Math.max(m, cur[k]); spec[f * NB + b] = m; }
   }
   // onset envelope: flux minus a local mean, half-wave rectified
   const env = new Float64Array(nFrames);
@@ -155,7 +160,13 @@ function analyze(file, { start = 0, duration = 0, bpm = 0, offset = null } = {})
   beatStrength.forEach((s, i) => (ph4[i % 4] += s));
   const barStart = ph4.indexOf(Math.max(...ph4));
 
-  return finish({ duration: dur, bpm: bpmOut, beats, beatStrength, barStart }, rms, fps);
+  // normalize each band to 0..1 (5th..98th percentile) so quiet and loud bands both move
+  for (let b = 0; b < NB; b++) {
+    const col = new Float32Array(nFrames); for (let f = 0; f < nFrames; f++) col[f] = spec[f * NB + b];
+    const lo = percentile(col, 0.05), hi = percentile(col, 0.98);
+    for (let f = 0; f < nFrames; f++) spec[f * NB + b] = Math.max(0, Math.min(1, (spec[f * NB + b] - lo) / (hi - lo + 1e-9)));
+  }
+  return finish({ duration: dur, bpm: bpmOut, beats, beatStrength, barStart, spec, specFps: fps }, rms, fps);
 }
 
 function finish(bm, rms, fps) {
@@ -237,4 +248,14 @@ function sampler(table) {
   };
 }
 
-module.exports = { analyze, synthetic, sampler, TABLE_HZ };
+// spectrum lookup: band value (0..1) at time t; synthetic maps fall back to a beat-driven pseudo-spectrum
+function spectrum(bm) {
+  if (bm.spec && bm.spec.length) {
+    const nf = bm.spec.length / SPEC_BANDS;
+    return (t, b) => { const f = Math.max(0, Math.min(nf - 1, Math.round(t * bm.specFps))); return bm.spec[f * SPEC_BANDS + Math.max(0, Math.min(SPEC_BANDS - 1, b))]; };
+  }
+  const I = sampler(bm.intensity);
+  return (t, b) => { const x = Math.sin(t * 37.1 + b * 1.7) * Math.sin(t * 13.3 + b * 0.53); return Math.max(0, Math.min(1, I(t) * (0.55 + 0.45 * x) * (1 - b / SPEC_BANDS * 0.5))); };
+}
+
+module.exports = { analyze, synthetic, sampler, spectrum, TABLE_HZ, SPEC_BANDS };

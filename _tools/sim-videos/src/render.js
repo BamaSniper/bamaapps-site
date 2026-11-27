@@ -5,6 +5,7 @@ const { createCanvas, Path2D, GlobalFonts } = require('@napi-rs/canvas');
 const { PALETTES } = require('./palettes');
 const { TAU, LUT_N } = require('./shapes');
 const { lowerBound, rng } = require('./sim');
+const { drawEraser } = require('./eraser');
 
 const FONT_CANDIDATES = [
   ['/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf', 'SimHUD'],
@@ -52,10 +53,17 @@ class Renderer {
     this.g2 = createCanvas(Math.round(this.W / 10), Math.round(this.H / 10));
     this.palA = PALETTES[cfg.palette];
     this.palB = cfg.dropPalette ? PALETTES[cfg.dropPalette] : null;
-    this.path = shapePath(world.shape, cfg.gap);
+    this.path = world.shape ? shapePath(world.shape, cfg.gap) : null;
+    if (cfg.mode === 'eraser') this.coreStars = this.makeCoreStars();
     this.bgA = this.makeBg(this.palA);
     this.bgB = this.palB ? this.makeBg(this.palB) : null;
     this.cy = this.H * cfg.centerY;
+  }
+
+  makeCoreStars() {
+    const n = 256, c = createCanvas(n, n), x = c.getContext('2d'), R = rng(this.cfg.seed + 5);
+    for (let i = 0; i < 140; i++) { x.fillStyle = `rgba(255,255,255,${R.range(0.08, 0.5)})`; x.beginPath(); x.arc(R() * n, R() * n, R.range(0.4, 1.3), 0, TAU); x.fill(); }
+    return c;
   }
 
   makeBg(pal) {
@@ -95,13 +103,16 @@ class Renderer {
     const cfg = this.cfg, N = this.w.N;
     const pick = (pal) => {
       if (cfg.colorMode === 'bands') { const L = pal.ringsRgb.length; return pal.ringsRgb[(((k + Math.floor(t * cfg.drift * 4)) % L) + L) % L]; }
-      return cyc(pal.ringsRgb, (k * cfg.colorCycles) / N - t * cfg.drift);
+      // eraser: spread the gradient over the ~140 rings that are actually on screen
+      const span = cfg.mode === 'eraser' ? 140 : N;
+      return cyc(pal.ringsRgb, (k * cfg.colorCycles) / span - t * cfg.drift);
     };
     const a = pick(this.palA);
     return m > 0 ? mixRgb(a, pick(this.palB), m) : a;
   }
 
   draw(t) {
+    if (this.cfg.mode === 'eraser') return drawEraser(this, t);
     const { ctx, W, H, S, cfg, w } = this;
     const pal = this.palA;
     const m = this.dropMix(t);
@@ -211,37 +222,38 @@ class Renderer {
         prev = cur;
       }
       const [x, y] = toS(hp[0], hp[1]);
-      ctx.fillStyle = css(ballCol);
+      ctx.fillStyle = cfg.mode === 'escape' && !light ? '#ffffff' : css(ballCol);
       ctx.beginPath(); ctx.arc(x, y, cfg.heroPx * S * (1 + 0.25 * kick), 0, TAU); ctx.fill();
     }
 
-    // ---- bloom ----
-    const glow = (light ? 0.6 : 1) * pal.glow * (1 - m) + (this.palB ? this.palB.glow * m : 0);
-    if (glow > 0) {
-      const g1 = this.g1.getContext('2d'), g2 = this.g2.getContext('2d');
-      g1.clearRect(0, 0, this.g1.width, this.g1.height); g1.filter = `blur(${3}px)`; g1.drawImage(this.canvas, 0, 0, this.g1.width, this.g1.height); g1.filter = 'none';
-      g2.clearRect(0, 0, this.g2.width, this.g2.height); g2.filter = `blur(${3}px)`; g2.drawImage(this.g1, 0, 0, this.g2.width, this.g2.height); g2.filter = 'none';
-      ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
-      ctx.globalAlpha = Math.min(1, (light ? 0.18 : 0.55) * glow * (0.85 + 0.5 * kick));
-      ctx.drawImage(this.g1, 0, 0, W, H);
-      ctx.globalAlpha = Math.min(1, (light ? 0.15 : 0.6) * glow * (0.85 + 0.5 * kick));
-      ctx.drawImage(this.g2, 0, 0, W, H);
-      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    }
-
-    // ---- drop flash ----
-    for (const td of w.dropStarts) {
-      if (t >= td && t < td + 0.6) {
-        ctx.fillStyle = `rgba(255,255,255,${0.5 * Math.exp(-(t - td) / 0.14)})`;
-        ctx.fillRect(0, 0, W, H);
-      }
-    }
-    if (t >= w.finaleT && t < w.finaleT + 1) {
-      ctx.fillStyle = `rgba(255,255,255,${0.75 * Math.exp(-(t - w.finaleT) / 0.2)})`;
-      ctx.fillRect(0, 0, W, H);
-    }
+    this.bloom(t, m, light, kick);
+    this.flashes(t);
 
     this.drawHud(t, m, light, inner, nb);
+  }
+
+  bloom(t, m, light, kick) {
+    const { ctx, W, H } = this, pal = this.palA;
+    const glow = ((light ? 0.6 : 1) * pal.glow * (1 - m) + (this.palB ? this.palB.glow * m : 0)) * (this.cfg.glowScale ?? 1);
+    if (glow <= 0) return;
+    const g1 = this.g1.getContext('2d'), g2 = this.g2.getContext('2d');
+    g1.clearRect(0, 0, this.g1.width, this.g1.height); g1.filter = 'blur(3px)'; g1.drawImage(this.canvas, 0, 0, this.g1.width, this.g1.height); g1.filter = 'none';
+    g2.clearRect(0, 0, this.g2.width, this.g2.height); g2.filter = 'blur(3px)'; g2.drawImage(this.g1, 0, 0, this.g2.width, this.g2.height); g2.filter = 'none';
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+    ctx.globalAlpha = Math.min(1, (light ? 0.18 : 0.55) * glow * (0.85 + 0.5 * kick));
+    ctx.drawImage(this.g1, 0, 0, W, H);
+    ctx.globalAlpha = Math.min(1, (light ? 0.15 : 0.6) * glow * (0.85 + 0.5 * kick));
+    ctx.drawImage(this.g2, 0, 0, W, H);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+
+  flashes(t) {
+    const { ctx, W, H, w } = this;
+    for (const td of w.dropStarts) {
+      if (t >= td && t < td + 0.6) { ctx.fillStyle = `rgba(255,255,255,${this.cfg.flash * Math.exp(-(t - td) / 0.14)})`; ctx.fillRect(0, 0, W, H); }
+    }
+    if (t >= w.finaleT && t < w.finaleT + 1) { ctx.fillStyle = `rgba(255,255,255,${0.6 * Math.exp(-(t - w.finaleT) / 0.2)})`; ctx.fillRect(0, 0, W, H); }
   }
 
   text(str, x, y, size, color, { weight = '', alpha = 1, glow = 0, spacing = 0, align = 'center' } = {}) {
@@ -259,6 +271,10 @@ class Renderer {
 
   drawHud(t, m, light, inner, nb) {
     const { W, S, cfg, w, ctx } = this;
+    if (cfg.mode === 'escape' && !cfg.counter) {
+      if (cfg.hook) this.text(cfg.hook, W / 2, 255 * S, cfg.hook.length > 30 ? 44 : 50, light ? this.palA.textColor : '#ffffff', { glow: light ? 0 : 6 });
+      return;
+    }
     // soft scrim so the hook and counters stay readable over busy rings
     const sc = ctx.createLinearGradient(0, 160 * S, 0, 560 * S);
     const sCol = light ? '251,246,239' : '0,0,0';

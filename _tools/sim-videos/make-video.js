@@ -13,6 +13,8 @@ const { resolve } = require('./src/variation');
 const { makeShape, SHAPES } = require('./src/shapes');
 const { PALETTES } = require('./src/palettes');
 const { buildWorld } = require('./src/sim');
+const { buildEraser } = require('./src/eraser');
+const build = (cfg, bm) => (cfg.mode === 'eraser' ? buildEraser(cfg, bm) : buildWorld(cfg, bm, makeShape(cfg.shape)));
 const { Renderer } = require('./src/render');
 
 function parseArgs(argv) {
@@ -45,8 +47,8 @@ function runFfmpeg(args) {
 // ---------------- worker: render a frame range to a video segment ----------------
 async function worker(jobFile, from, to, outFile) {
   const job = JSON.parse(fs.readFileSync(jobFile, 'utf8'));
-  const bm = { ...job.bm, intensity: Float32Array.from(job.bm.intensity), drop: Float32Array.from(job.bm.drop) };
-  const world = buildWorld(job.cfg, bm, makeShape(job.cfg.shape));
+  const bm = { ...job.bm, intensity: Float32Array.from(job.bm.intensity), drop: Float32Array.from(job.bm.drop), spec: job.bm.spec ? Float32Array.from(job.bm.spec) : null };
+  const world = build(job.cfg, bm);
   const r = new Renderer(world, { scale: job.scale });
   const ff = spawn('ffmpeg', [
     '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${r.W}x${r.H}`, '-r', String(job.fps), '-i', 'pipe:0',
@@ -93,14 +95,14 @@ async function renderOne(o, seed, outDir) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'simvid-'));
   const job = {
     cfg, scale, fps, preview: !!o.preview,
-    bm: { ...bm, intensity: Array.from(bm.intensity), drop: Array.from(bm.drop) },
+    bm: { ...bm, intensity: Array.from(bm.intensity), drop: Array.from(bm.drop), spec: bm.spec ? Array.from(bm.spec, (v) => Math.round(v * 1000) / 1000) : null },
   };
   const jobFile = path.join(tmp, 'job.json');
   fs.writeFileSync(jobFile, JSON.stringify(job));
 
   // quick plan check + cover image
-  const world = buildWorld(cfg, bm, makeShape(cfg.shape));
-  console.log(`  planned: ${world.stats.balls} balls, ${world.stats.hits} beat-synced hits, ${world.stats.ringsBroken}/${cfg.rings} rings, finale at ${world.finaleT.toFixed(1)}s`);
+  const world = build(cfg, bm);
+  console.log(`  planned: ${world.stats.hits} beat-synced hits, ${cfg.rings} rings, finale at ${world.finaleT.toFixed(1)}s`);
   const coverR = new Renderer(world, { scale: 1 });
   const coverT = world.dropStarts.length ? world.dropStarts[0] + 1.2 : duration * 0.4;
   coverR.draw(coverT);
@@ -164,7 +166,7 @@ async function main() {
     for (const p of Object.values(PALETTES)) console.log(`  ${p.name.padEnd(18)} ${p.mood.padEnd(5)} drop→ ${p.drop}`);
     console.log('  (or use a mood: --palette neon | asmr | luxe | random)');
     console.log(`Shapes: ${SHAPES.join(', ')}, random`);
-    console.log('Modes: swarm, escape, random');
+    console.log('Modes: eraser, escape, swarm, random');
     return;
   }
   const outDir = path.resolve(o.out || 'out');

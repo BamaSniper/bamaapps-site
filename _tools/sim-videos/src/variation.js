@@ -16,18 +16,20 @@ const HOOKS = {
   ],
   escape: [
     'Will the ball escape {N} rings?',
-    '{N} rings. 1 ball.',
-    'Can it escape all {N}?',
-    'Wait for the drop...',
-    'It speeds up on the drop',
+    'Will the ball escape {N} rings?',
+    'Can the ball escape {N} rings?',
+    'Will it escape all {N} rings?',
   ],
+  eraser: ['', '', '', 'Wait for the end', 'Watch till 0', 'Can it clear {N} rings?'],
 };
-const FINALE = { swarm: ['FREE', 'SWARM!', 'ESCAPED'], escape: ['ESCAPED', 'FREE', 'OUT!'] };
+const FINALE = { swarm: ['FREE', 'SWARM!', 'ESCAPED'], escape: ['ESCAPED', 'FREE', 'OUT!'], eraser: [''] };
 
 function resolve(opts) {
   const seed = opts.seed;
   const R = rng(seed);
-  const mode = opts.mode && opts.mode !== 'random' ? opts.mode : R.pick(['swarm', 'swarm', 'escape']);
+  // eraser and escape follow the reference formats; swarm is opt-in (--mode swarm)
+  const mode = opts.mode && opts.mode !== 'random' ? opts.mode : R.pick(['eraser', 'eraser', 'escape']);
+  if (!['eraser', 'escape', 'swarm'].includes(mode)) throw new Error(`Unknown mode "${mode}". Options: eraser, escape, swarm`);
 
   let palette = opts.palette;
   if (!palette || palette === 'random') palette = R.pick(Object.keys(PALETTES));
@@ -40,17 +42,17 @@ function resolve(opts) {
   else if (['neon', 'asmr', 'luxe'].includes(dropPalette)) dropPalette = R.pick(byMood(dropPalette).filter((p) => p !== palette));
   if (dropPalette && !PALETTES[dropPalette]) throw new Error(`Unknown drop palette "${dropPalette}"`);
 
-  const shapePool = mode === 'escape'
-    ? ['circle', 'circle', 'hexagon', 'octagon', 'squircle', 'flower', 'blob', 'heart', 'star6']
+  const shapePool = mode !== 'swarm'
+    ? ['circle']
     : ['circle', 'circle', 'hexagon', 'triangle', 'square', 'diamond', 'pentagon', 'octagon', 'star', 'star6', 'heart', 'flower', 'squircle', 'gear', 'blob'];
   let shape = opts.shape && opts.shape !== 'random' ? opts.shape : R.pick(shapePool);
   if (!SHAPES.includes(shape)) throw new Error(`Unknown shape "${shape}". Options: ${SHAPES.join(', ')}`);
 
-  const rings = opts.rings || (mode === 'swarm' ? R.pick([60, 80, 100, 120]) : R.pick([50, 60, 75, 100]));
+  const rings = opts.rings || (mode === 'swarm' ? R.pick([60, 80, 100, 120]) : mode === 'eraser' ? R.pick([500, 750, 1000, 1000]) : R.pick([50, 75, 100, 100]));
   // Non-circular rings must turn together (or twist gradually) or the nesting turns into a tangle.
   // Counter-rotating patterns only read well on circles, where the gaps show the motion.
   const rotation = shape !== 'circle' ? R.pick(['uniform', 'spiral'])
-    : mode === 'swarm' ? R.pick(['still', 'uniform']) : R.pick(['uniform', 'alternate', 'spiral', 'wave', 'random']);
+    : mode === 'swarm' ? R.pick(['still', 'uniform']) : R.pick(['uniform', 'uniform', 'spiral']);
   const hookT = R.pick(HOOKS[mode]);
   const hook = opts.hook !== undefined ? opts.hook : hookT.replace('{N}', rings);
 
@@ -85,7 +87,26 @@ function resolve(opts) {
     shake: R.range(4, 10),
     finaleText: R.pick(FINALE[mode]),
     watermark: opts.watermark || '',
+    counter: !!opts.counter,
+    flash: 0.5,
   };
+  if (mode === 'escape') Object.assign(cfg, {
+    // thick, tightly packed rainbow rings with small staggered gaps, tight follow-cam, flat look
+    ringRatio: R.pick([1.026, 1.03, 1.034]), ringFill: R.pick([0.78, 0.84, 0.88]),
+    twist: R.pick([0.05, 0.08, 0.12, 0.18]), spin: R.range(0.5, 0.9) * (R() < 0.5 ? -1 : 1),
+    gap: R.pick([0.32, 0.4, 0.48]), colorMode: 'gradient', colorCycles: R.pick([3, 4, 5]), glowScale: 0.22,
+    background: 'plain', depthFade: 0, heroPx: 13, screenR0: 820, screenR1: 820, centerY: 0.5,
+    shake: 0, punch: R.range(0.008, 0.015), flash: 0.18,
+  });
+  if (mode === 'eraser') Object.assign(cfg, {
+    coreR: R.pick([125, 135, 145]), coreLine: R.pick([9, 11, 13]), firstGap: R.pick([14, 20, 26]), outerR: 1180, ringSpacing: R.pick([6, 7, 8]),
+    ringFill: R.pick([0.42, 0.5, 0.58]), colorMode: R.pick(['gradient', 'gradient', 'bands']), colorCycles: R.pick([0.7, 1, 1, 1.5]), glowScale: 0.45,
+    drift: R.range(0.01, 0.05) * (R() < 0.5 ? -1 : 1),
+    heroPx: 9, centerY: 0.5, speed: R.range(0.9, 1.2), jitter: R.range(0.25, 0.5),
+    blastSpeed: R.range(2200, 3400), blastWidth: R.range(0.12, 0.2), bandSpan: R.pick([1, 2]), beamBase: R.range(30, 55), beamGrow: R.range(240, 400), beamLife: R.range(0.35, 0.55),
+    killFrac: R.pick([0.55, 0.65, 0.75]), preFinale: R.range(0.9, 0.97),
+    background: R.pick(['plain', 'plain', 'stars']), shake: R.range(2, 6), punch: R.range(0.006, 0.014), flash: 0.25,
+  });
   return cfg;
 }
 
