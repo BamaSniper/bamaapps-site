@@ -129,7 +129,7 @@ function resolve(opts) {
   }
   if (mode === 'eraser') Object.assign(cfg, {
     coreR: R.pick([125, 135, 145]), coreLine: R.pick([9, 11, 13]), firstGap: R.pick([14, 20, 26]), outerR: 1180, ringSpacing: R.pick([6, 7, 8]),
-    ringFill: R.pick([0.42, 0.5, 0.58]), colorMode: R.pick(['gradient', 'gradient', 'bands']), colorCycles: R.pick([0.7, 1, 1, 1.5]), glowScale: 0.45,
+    ringFill: R.pick([0.42, 0.5, 0.58]), colorMode: 'gradient', colorCycles: R.pick([0.7, 1, 1, 1.5]), glowScale: 0.45,
     drift: R.range(0.01, 0.05) * (R() < 0.5 ? -1 : 1),
     heroPx: 9, centerY: 0.5, speed: R.range(0.9, 1.2), jitter: R.range(0.25, 0.5),
     blastSpeed: R.range(2200, 3400), blastWidth: R.range(0.12, 0.2), bandSpan: R.pick([1, 2]), beamBase: R.range(30, 55), beamGrow: R.range(240, 400), beamLife: R.range(0.35, 0.55),
