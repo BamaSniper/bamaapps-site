@@ -1,7 +1,7 @@
 // Draws one frame of a planned world at time t.
 
 const fs = require('fs');
-const { createCanvas, Path2D, GlobalFonts, loadImage } = require('@napi-rs/canvas');
+const { createCanvas, Path2D, GlobalFonts } = require('@napi-rs/canvas');
 const { PALETTES } = require('./palettes');
 const { TAU, LUT_N } = require('./shapes');
 const { lowerBound, rng } = require('./sim');
@@ -56,10 +56,6 @@ class Renderer {
     this.bgA = this.makeBg(this.palA);
     this.bgB = this.palB ? this.makeBg(this.palB) : null;
     this.cy = this.H * cfg.centerY;
-  }
-
-  async loadAssets(iconPath) {
-    if (iconPath && fs.existsSync(iconPath)) this.icon = await loadImage(iconPath);
   }
 
   makeBg(pal) {
@@ -246,7 +242,6 @@ class Renderer {
     }
 
     this.drawHud(t, m, light, inner, nb);
-    if (cfg.endcardDur > 0 && t > cfg.duration - cfg.endcardDur) this.drawEndcard((t - (cfg.duration - cfg.endcardDur)) / cfg.endcardDur, t);
   }
 
   text(str, x, y, size, color, { weight = '', alpha = 1, glow = 0, spacing = 0, align = 'center' } = {}) {
@@ -295,31 +290,6 @@ class Renderer {
       this.text(cfg.finaleText, W / 2, this.cy, 130 * (0.6 + 0.4 * e), tc, { alpha: e, glow: shadow * 2.5, weight: '' });
       if (cfg.mode === 'swarm') this.text(`${w.balls.length.toLocaleString('en-US')} balls`, W / 2, this.cy + 110 * S, 44, tc, { alpha: e * 0.85, glow: shadow });
     }
-  }
-
-  drawEndcard(u, t) {
-    const { ctx, W, H, S } = this;
-    const a = Math.min(1, u / 0.18);
-    ctx.fillStyle = `rgba(11,11,13,${a})`;
-    ctx.fillRect(0, 0, W, H);
-    const e = 1 - Math.pow(1 - Math.min(1, u / 0.3), 3);
-    const cy = H * 0.44;
-    if (this.icon) {
-      const sz = 300 * S * (0.7 + 0.3 * e);
-      ctx.globalAlpha = a;
-      ctx.save();
-      ctx.beginPath(); ctx.roundRect(W / 2 - sz / 2, cy - sz / 2 - 130 * S, sz, sz, 64 * S * (sz / (300 * S))); ctx.clip();
-      ctx.drawImage(this.icon, W / 2 - sz / 2, cy - sz / 2 - 130 * S, sz, sz);
-      ctx.restore();
-      ctx.globalAlpha = 1;
-    }
-    this.text('BrickSwarm', W / 2, cy + 110 * S, 92, '#F4F4F0', { alpha: a, weight: 'italic' });
-    this.text('One ball becomes a swarm', W / 2, cy + 190 * S, 38, '#A6A6AE', { alpha: a });
-    const bw = 560 * S, bh = 104 * S, bx = W / 2 - bw / 2, by = cy + 260 * S;
-    ctx.globalAlpha = a; ctx.fillStyle = '#D4FF3A';
-    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, bh / 2); ctx.fill(); ctx.globalAlpha = 1;
-    this.text('FREE ON GOOGLE PLAY', W / 2, by + bh / 2, 36, '#0B0B0D', { alpha: a, spacing: 2 });
-    this.text('link in bio', W / 2, by + bh + 60 * S, 30, '#A6A6AE', { alpha: a * 0.9 });
   }
 
   pixels() {

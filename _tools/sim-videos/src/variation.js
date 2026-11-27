@@ -54,7 +54,7 @@ function resolve(opts) {
   const cfg = {
     mode, seed, palette, dropPalette, shape, rings, rotation, hook,
     duration: opts.duration,
-    endcardDur: opts.endcard ? 2.8 : 0,
+    endcardDur: 0,
     finaleHold: 3.2,
     ringRatio: mode === 'swarm' ? R.pick([1.022, 1.026, 1.03]) : R.pick([1.03, 1.036, 1.045]),
     ringFill: R.pick([0.35, 0.5, 0.62, 0.75]),

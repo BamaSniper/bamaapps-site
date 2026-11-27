@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// BrickSwarm satisfying-sim video generator.
+// Beat-synced satisfying-sim video generator.
 // Usage examples are in README.md. Quick start:
 //   node make-video.js --audio track.mp3 --start 30 --mode swarm --palette asmr
 //   node make-video.js --bpm 128 --duration 66 --batch 5          (silent, add the sound in TikTok)
@@ -14,8 +14,6 @@ const { makeShape, SHAPES } = require('./src/shapes');
 const { PALETTES } = require('./src/palettes');
 const { buildWorld } = require('./src/sim');
 const { Renderer } = require('./src/render');
-
-const ICON = path.resolve(__dirname, '../../brickswarm-icon.webp');
 
 function parseArgs(argv) {
   const o = {};
@@ -50,7 +48,6 @@ async function worker(jobFile, from, to, outFile) {
   const bm = { ...job.bm, intensity: Float32Array.from(job.bm.intensity), drop: Float32Array.from(job.bm.drop) };
   const world = buildWorld(job.cfg, bm, makeShape(job.cfg.shape));
   const r = new Renderer(world, { scale: job.scale });
-  await r.loadAssets(job.icon);
   const ff = spawn('ffmpeg', [
     '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${r.W}x${r.H}`, '-r', String(job.fps), '-i', 'pipe:0',
     '-c:v', 'libx264', '-preset', job.preview ? 'veryfast' : 'medium', '-crf', job.preview ? '24' : '18',
@@ -88,14 +85,14 @@ async function renderOne(o, seed, outDir) {
   const cfg = resolve({
     seed, mode: o.mode, palette: o.palette, dropPalette: o.dropPalette, shape: o.shape,
     rings: o.rings ? Number(o.rings) : 0, maxBalls: o.maxBalls ? Number(o.maxBalls) : 0,
-    hook: o.hook === true ? '' : o.hook, duration, endcard: !o.noEndcard, watermark: o.watermark,
+    hook: o.hook === true ? '' : o.hook, duration, watermark: o.watermark,
   });
   const name = o.name || `${cfg.mode}-${cfg.shape}-${cfg.palette}-s${seed}`;
   console.log(`\n▶ ${name}\n  mode=${cfg.mode} shape=${cfg.shape} palette=${cfg.palette} → drop=${cfg.dropPalette || 'none'} rings=${cfg.rings} rotation=${cfg.rotation} bg=${cfg.background}\n  hook="${cfg.hook}"`);
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'simvid-'));
   const job = {
-    cfg, scale, fps, preview: !!o.preview, icon: ICON,
+    cfg, scale, fps, preview: !!o.preview,
     bm: { ...bm, intensity: Array.from(bm.intensity), drop: Array.from(bm.drop) },
   };
   const jobFile = path.join(tmp, 'job.json');
@@ -105,7 +102,6 @@ async function renderOne(o, seed, outDir) {
   const world = buildWorld(cfg, bm, makeShape(cfg.shape));
   console.log(`  planned: ${world.stats.balls} balls, ${world.stats.hits} beat-synced hits, ${world.stats.ringsBroken}/${cfg.rings} rings, finale at ${world.finaleT.toFixed(1)}s`);
   const coverR = new Renderer(world, { scale: 1 });
-  await coverR.loadAssets(ICON);
   const coverT = world.dropStarts.length ? world.dropStarts[0] + 1.2 : duration * 0.4;
   coverR.draw(coverT);
   const coverFile = path.join(outDir, `${name}_cover.jpg`);

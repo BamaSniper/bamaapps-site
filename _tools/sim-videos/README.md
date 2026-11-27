@@ -1,4 +1,4 @@
-# BrickSwarm sim videos
+# Sim videos
 
 Generates satisfying, beat-synced simulation videos for TikTok / Reels / Shorts:
 1080×1920, 60fps, over a minute long, with a different arena, palette and motion for every seed.
@@ -11,10 +11,10 @@ and the palette flips (for example soft ASMR pastel → full neon) when the drop
 
 | Mode | What happens | On-screen |
 |---|---|---|
-| `swarm` | One ball breaks rings. Every ring it breaks spawns more balls, and on the drop the swarm multiplies (BrickSwarm's "one ball becomes a swarm") | `RINGS ↓` and `BALLS ↑` counters |
+| `swarm` | One ball breaks rings. Every ring it breaks spawns more balls, and on the drop the swarm multiplies | `RINGS ↓` and `BALLS ↑` counters |
 | `escape` | The camera follows one ball through rotating rings with gaps; it escapes one ring at a time, chaining through gaps during drops | big `RINGS LEFT` counter |
 
-Each video ends with a "FREE / ESCAPED" finale and a 2.8s BrickSwarm end card (`--no-endcard` to drop it).
+Each video ends with a "FREE / ESCAPED" finale: the last ring shatters and everything flies off screen.
 
 ## Setup
 
@@ -68,7 +68,7 @@ A full 66s render takes about 4 minutes on 4 cores.
 | `--hook "text"` | Top caption (default picks one per mode); `--hook` alone hides it |
 | `--watermark "@handle"` | Small text under the counter |
 | `--seed n` / `--batch n` | Reproducible variations |
-| `--name`, `--out dir`, `--workers n`, `--silent`, `--no-endcard`, `--preview` | |
+| `--name`, `--out dir`, `--workers n`, `--silent`, `--preview` | |
 
 ## Color moods
 
@@ -86,4 +86,3 @@ Each palette has a default drop pairing (ASMR palettes flip to a neon one), so a
   same start point (`--start`). The beats line up because the timing came from that exact audio.
 - Royalty-free / licensed tracks (or a DJ who has given permission) can be posted with the audio version directly.
 
-Bio / pinned comment link: `bamaappsllc.com/brickswarm?s=tiktok&m=sim`. It is passed to Play Console as the referrer, so installs from these videos can be counted.

@@ -1,8 +1,8 @@
 {
-  "name": "brickswarm-sim-videos",
+  "name": "sim-videos",
   "version": "1.0.0",
   "private": true,
-  "description": "Beat-synced satisfying simulation videos for BrickSwarm social posts",
+  "description": "Beat-synced satisfying simulation videos for TikTok / Reels / Shorts",
   "main": "make-video.js",
   "scripts": {
     "video": "node make-video.js",
