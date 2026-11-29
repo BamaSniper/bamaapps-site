@@ -21,13 +21,15 @@ a.home{color:var(--muted);font-size:14px}
 <main>
   <img src="../brickswarm-icon.webp" alt="BrickSwarm icon">
   <h1>BrickSwarm</h1>
-  <p id="msg">One ball becomes a swarm. Opening Google Play…</p>
+  <p id="msg">One ball becomes a swarm. Free on iPhone and Android.</p>
+  <a class="btn" id="ios" href="https://apps.apple.com/app/id6818685656">Download on the App Store</a>
   <a class="btn" id="play" href="https://play.google.com/store/apps/details?id=com.bamaapps.brickswarm">Get it on Google Play</a>
   <a class="home" href="../#brickswarm">bamaappsllc.com</a>
 </main>
 <script>
 // Short link for bios and posts: bamaappsllc.com/brickswarm?s=tiktok
-// s = source, m = medium (optional). They become the Play Store referrer so Play Console can count installs per link.
+// iPhone goes to the App Store, Android to Google Play, anything else sees both buttons.
+// s = source, m = medium (optional): the Play Store referrer and the App Store campaign, so each store counts installs per link.
 (function () {
   var q = new URLSearchParams(location.search);
   var source = (q.get('s') || 'bamaappsllc').replace(/[^\w.-]/g, '').slice(0, 40);
@@ -35,12 +37,13 @@ a.home{color:var(--muted);font-size:14px}
   var ref = 'utm_source=' + source + '&utm_medium=' + medium + '&utm_campaign=brickswarm';
   var url = 'https://play.google.com/store/apps/details?id=com.bamaapps.brickswarm&referrer=' + encodeURIComponent(ref);
   document.getElementById('play').href = url;
+  // App Store campaign: ct shows the source under App Analytics > Sources (Campaigns).
+  var appStore = 'https://apps.apple.com/app/apple-store/id6818685656?ct=' + encodeURIComponent(source + '-' + medium).slice(0, 40);
+  document.getElementById('ios').href = appStore;
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (ios) {
-    document.getElementById('msg').textContent = 'BrickSwarm is on Google Play now. The iPhone version is coming soon to the App Store.';
-    return;
-  }
-  location.replace(url);
+  var android = /Android/.test(navigator.userAgent);
+  if (ios) { document.getElementById('msg').textContent = 'One ball becomes a swarm. Opening the App Store…'; location.replace(appStore); }
+  else if (android) { document.getElementById('msg').textContent = 'One ball becomes a swarm. Opening Google Play…'; location.replace(url); }
 })();
 </script>
 </body>
