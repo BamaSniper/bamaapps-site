@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07051A">
+<title>A BrickSwarm level | Can you clear it?</title>
+<meta name="description" content="A level made in BrickSwarm's level editor. Open it in the game and see if you can clear it.">
+<meta name="robots" content="noindex">
+<meta name="apple-itunes-app" content="app-id=6818685656">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Can you clear my BrickSwarm level?">
+<meta property="og:description" content="Made in BrickSwarm's level editor. Free on iPhone and Android.">
+<meta property="og:image" content="https://bamaappsllc.com/og/brickswarm.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/brickswarm-icon.webp">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+body{background:#07051A;font-family:'Chakra Petch',var(--body)}
+h1,h2{font-family:Orbitron,var(--display);letter-spacing:0}
+main{min-height:calc(100svh - 64px);display:grid;place-items:center;padding:40px 0 64px}
+.card{width:min(560px,100%);display:grid;gap:22px;text-align:center;justify-items:center}
+.kicker{margin:0}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.05;text-shadow:0 0 24px rgba(255,61,154,.45)}
+canvas{width:min(432px,100%);aspect-ratio:48/44;border-radius:16px;border:1px solid var(--line);background:#07051a;image-rendering:pixelated;box-shadow:0 0 60px rgba(255,61,154,.25)}
+.stores{justify-content:center}
+.bad{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><i aria-hidden="true"></i>BamaApps</a>
+  <nav class="nav" aria-label="Main"><a href="/brickswarm/">BrickSwarm</a></nav>
+</div></header>
+<main><div class="wrap card" id="card">
+  <p class="kicker">Made in the BrickSwarm level editor</p>
+  <h1 id="name">A shared level</h1>
+  <canvas id="pv" width="432" height="396" aria-label="Preview of the level"></canvas>
+  <a class="btn solid" id="open" href="#">Open in BrickSwarm</a>
+  <p class="fine">Don't have the game yet? It's free:</p>
+  <div class="stores">
+    <a class="apple" href="https://apps.apple.com/app/apple-store/id6818685656?ct=shared-level" aria-label="Download BrickSwarm on the App Store"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" width="156" height="52"></a>
+    <a class="gplay" href="https://play.google.com/store/apps/details?id=com.bamaapps.brickswarm&amp;referrer=utm_source%3Dshared-level%26utm_medium%3Dlink%26utm_campaign%3Dbrickswarm" aria-label="Get BrickSwarm on Google Play"><img src="/google-play-badge.png" alt="Get it on Google Play" width="198" height="77"></a>
+  </div>
+  <p class="fine">Already have it but the button does nothing? Update BrickSwarm, or copy this page's link and open it from Modes → Level editor → Open a shared level.</p>
+</div></main>
+<script>
+/* Same format as the game (src/game.js, "level editor"): version 1, name, then the cells run-length encoded, base64url. */
+(function () {
+  const COLS = 48, ROWS = 44, N = COLS * ROWS;
+  const PAL = ['#ff4d6d', '#ff8a1f', '#ffe14d', '#39ff88', '#2ee6c5', '#4da6ff', '#b45cff', '#ff3d9a', '#e8e6ff'];
+  const TOK = { 10: '#a9b2c6', 11: '#ffd23f', 12: '#4de3ff', 13: '#b78cff', 14: '#ff7a3d', 15: '#ff3b5c' };
+  const code = (location.hash || '').slice(1).replace(/[^A-Za-z0-9_-]/g, '');
+  const nameEl = document.getElementById('name');
+  function decode(c) {
+    try {
+      const b = Uint8Array.from(atob(c.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0));
+      if (b[0] !== 1) return null;
+      const nl = b[1], name = new TextDecoder().decode(b.slice(2, 2 + nl)).replace(/[<>&"'`]/g, '').trim().slice(0, 24);
+      const cells = new Uint8Array(N); let k = 0;
+      for (let i = 2 + nl; i + 1 < b.length && k < N; i += 2) { if (b[i] > 15 || !b[i + 1]) return null; cells.fill(b[i], k, Math.min(N, k + b[i + 1])); k += b[i + 1]; }
+      return k === N ? { name: name || 'A shared level', cells } : null;
+    } catch (e) { return null; }
+  }
+  const lv = code && decode(code);
+  if (!lv) { nameEl.textContent = 'This level link is broken'; document.getElementById('open').hidden = true; document.getElementById('pv').hidden = true; return; }
+  nameEl.textContent = '“' + lv.name + '”';
+  document.title = lv.name + ' | a BrickSwarm level';
+  const cv = document.getElementById('pv'), t = cv.getContext('2d'), px = cv.width / COLS;
+  for (let i = 0; i < N; i++) { const v = lv.cells[i]; if (!v) continue; t.fillStyle = v <= 9 ? PAL[v - 1] : TOK[v]; t.fillRect((i % COLS) * px + .5, ((i / COLS) | 0) * px + .5, px - 1, px - 1); }
+  document.getElementById('open').href = 'brickswarm://level/' + code;
+})();
+</script>
+</body>
+</html>
