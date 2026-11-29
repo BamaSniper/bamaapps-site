@@ -2,48 +2,225 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>BrickSwarm · BamaApps</title>
-<link rel="icon" href="../brickswarm-icon.webp">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07051A">
+<title>BrickSwarm | One ball becomes a swarm. Free on iPhone and Android</title>
+<meta name="description" content="BrickSwarm is a free neon brick-breaker for iPhone and Android. Gold bricks split every ball, blue bricks release more, until hundreds of balls tear through pixel-art walls. Swarm Run, Daily Swarm and seasonal events.">
+<link rel="canonical" href="https://bamaappsllc.com/brickswarm/">
+<meta name="apple-itunes-app" content="app-id=6818685656">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BamaApps LLC">
+<meta property="og:title" content="BrickSwarm: one ball becomes a swarm">
+<meta property="og:description" content="Free neon brick-breaker for iPhone and Android. Hundreds of balls, pixel-art walls, bosses and a new wall every day.">
+<meta property="og:url" content="https://bamaappsllc.com/brickswarm/">
+<meta property="og:image" content="https://bamaappsllc.com/og/brickswarm.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/brickswarm-icon.webp">
+<link rel="apple-touch-icon" href="/press/brickswarm-icon-1024.png">
+<script>
+/* Short link for bios and posts: bamaappsllc.com/brickswarm?s=tiktok (m = medium, optional).
+   With s, a phone goes straight to its store: Android with a Play referrer, iPhone with an App Store campaign (ct),
+   so each store counts installs per link. Without s, or on a computer, this page shows. */
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (!q.has('s')) return;
+  var source = (q.get('s') || 'bamaappsllc').replace(/[^\w.-]/g, '').slice(0, 40);
+  var medium = (q.get('m') || 'shortlink').replace(/[^\w.-]/g, '').slice(0, 40);
+  var play = 'https://play.google.com/store/apps/details?id=com.bamaapps.brickswarm&referrer=' + encodeURIComponent('utm_source=' + source + '&utm_medium=' + medium + '&utm_campaign=brickswarm');
+  var apple = 'https://apps.apple.com/app/apple-store/id6818685656?ct=' + encodeURIComponent((source + '-' + medium).slice(0, 40));
+  window.__bsLinks = { play: play, apple: apple };
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) location.replace(apple); else if (/Android/.test(navigator.userAgent)) location.replace(play);
+})();
+</script>
+<link rel="preload" href="/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"MobileApplication","name":"BrickSwarm","operatingSystem":"iOS, Android","applicationCategory":"GameApplication","genre":"Arcade","description":"A neon brick-breaker where one ball becomes a swarm.","image":"https://bamaappsllc.com/press/brickswarm-icon-1024.png","url":"https://bamaappsllc.com/brickswarm/","installUrl":["https://apps.apple.com/app/id6818685656","https://play.google.com/store/apps/details?id=com.bamaapps.brickswarm"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"BamaApps LLC","url":"https://bamaappsllc.com/"}}
+</script>
 <style>
-:root{--bg:#0B0B0D;--ink:#F4F4F0;--muted:#A6A6AE;--volt:#D4FF3A}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;box-sizing:border-box}
-img{width:112px;height:112px;border-radius:24px}
-h1{margin:0;font-size:28px;font-weight:900;font-style:italic}
-p{margin:0;color:var(--muted);max-width:340px;line-height:1.45}
-a.btn{display:inline-block;margin-top:8px;padding:14px 24px;border-radius:999px;background:var(--volt);color:#0B0B0D;font-weight:800;text-decoration:none}
-a.home{color:var(--muted);font-size:14px}
+/* the game's own world: its night, its neon, its fonts */
+body{background:#07051A;font-family:'Chakra Petch',var(--body)}
+h1,h2,h3{font-family:Orbitron,var(--display);letter-spacing:0}
+.top{background:rgba(7,5,26,.72)}
+.kicker{font-family:'Chakra Petch',var(--body);font-weight:600;color:var(--green)}
+
+.hero{position:relative;overflow:hidden;padding:clamp(40px,7vw,88px) 0 clamp(64px,9vw,112px)}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:900px;height:900px;background:radial-gradient(closest-side,rgba(255,61,154,.22),transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:auto auto -30% -10%;width:800px;height:700px;background:radial-gradient(closest-side,rgba(57,255,136,.12),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(32px,6vw,96px);align-items:center}
+.word{font:900 clamp(52px,9vw,116px)/.88 Orbitron,sans-serif;color:#fff;text-shadow:0 0 24px rgba(255,255,255,.35),0 0 60px rgba(255,61,154,.6);margin:0 0 22px}
+.word b{display:block;color:var(--green);text-shadow:0 0 24px rgba(57,255,136,.8),0 0 70px rgba(57,255,136,.45)}
+.hero h1{font:600 clamp(22px,2.4vw,30px)/1.25 'Chakra Petch',sans-serif;color:#fff;letter-spacing:.01em;margin:0 0 16px}
+.hero .lede{margin-bottom:30px;font-size:19px}
+.hero .fine{margin-top:16px}
+.phone{width:min(320px,76vw);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 0 80px rgba(255,61,154,.35),0 50px 120px rgba(0,0,0,.6)}
+
+/* how a swarm starts: a real three-step sequence */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px;counter-reset:s}
+.step{position:relative;padding:28px;border-radius:var(--r-lg);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--line)}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:22px;right:24px;font:900 14px/1 Orbitron,sans-serif;color:var(--muted)}
+.step .brick{width:64px;height:28px;border-radius:5px;margin-bottom:22px}
+.step h3{font-size:20px;margin-bottom:8px}
+.step p{color:var(--soft)}
+.b-gold{background:var(--gold);box-shadow:0 0 24px rgba(255,201,61,.6)}
+.b-blue{background:var(--blue);box-shadow:0 0 24px rgba(77,166,255,.6)}
+.b-swarm{background:radial-gradient(circle,#fff 0 2.5px,transparent 3px) 0 0/12px 12px;box-shadow:none;filter:drop-shadow(0 0 6px var(--green))}
+
+/* modes with screenshots */
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:44px}
+.mode{display:grid;gap:14px}
+.mode figure{margin:0;border-radius:22px;overflow:hidden;border:1px solid var(--line);aspect-ratio:9/16;background:#0b0826}
+.mode figure img{width:100%;height:100%;object-fit:cover}
+.mode h3{font-size:17px}
+.mode p{color:var(--muted);font-size:16px}
+
+/* events: rendered from the same events.json the game reads */
+.events{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,80px);align-items:start}
+.ev-list{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.ev{display:grid;grid-template-columns:10px 1fr auto;gap:18px;align-items:center;padding:20px 22px;border-radius:var(--r-md);background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.ev i{width:10px;height:40px;border-radius:5px;background:linear-gradient(var(--c1),var(--c2));box-shadow:0 0 16px var(--c1)}
+.ev h3{font-size:17px}.ev p{color:var(--muted);font-size:15px}
+.ev .when{font:600 14px/1.2 'Chakra Petch',sans-serif;text-align:right;color:var(--soft);white-space:nowrap}
+.ev.live{border-color:rgba(57,255,136,.35)}
+.ev.live .when{color:var(--green)}
+
+/* compete + cta */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px}
+.duo div{padding:28px;border-radius:var(--r-lg);border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.duo h3{font-size:19px;margin-bottom:8px}.duo p{color:var(--soft)}
+.final{text-align:center;padding:clamp(80px,11vw,140px) 0;background:radial-gradient(600px 300px at 50% 60%,rgba(255,61,154,.18),transparent 70%)}
+.final h2{font-size:clamp(34px,5.5vw,64px);margin-bottom:28px;text-shadow:0 0 30px rgba(255,61,154,.45)}
+.final .stores{justify-content:center}
+
+@media (max-width:980px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr}.hero .media{justify-self:center}
+  .steps,.duo,.events{grid-template-columns:1fr}
+}
+@media (max-width:480px){.modes{grid-template-columns:1fr 1fr;gap:14px}.mode p{font-size:14px}}
 </style>
 </head>
 <body>
-<main>
-  <img src="../brickswarm-icon.webp" alt="BrickSwarm icon">
-  <h1>BrickSwarm</h1>
-  <p id="msg">One ball becomes a swarm. Free on iPhone and Android.</p>
-  <a class="btn" id="ios" href="https://apps.apple.com/app/id6818685656">Download on the App Store</a>
-  <a class="btn" id="play" href="https://play.google.com/store/apps/details?id=com.bamaapps.brickswarm">Get it on Google Play</a>
-  <a class="home" href="../#brickswarm">bamaappsllc.com</a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><i aria-hidden="true"></i>BamaApps</a>
+  <nav class="nav" aria-label="Main">
+    <a href="/brickswarm/" aria-current="page">BrickSwarm</a>
+    <a href="/#fitvector">FitVector</a>
+    <a class="hide-s" href="/press/">Press</a>
+  </nav>
+</div></header>
+
+<main id="main">
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <p class="word" aria-hidden="true">BRICK<b>SWARM</b></p>
+      <h1>One ball becomes a swarm.</h1>
+      <p class="lede">A neon brick-breaker for iPhone and Android. Break a gold brick and every ball splits. Break a blue one and more pour in. Thirty seconds later, hundreds of balls are eating the wall.</p>
+      <div class="stores">
+        <a class="apple" data-store="apple" href="https://apps.apple.com/app/apple-store/id6818685656?ct=website-gamepage" aria-label="Download BrickSwarm on the App Store"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="156" height="52"></a>
+        <a class="gplay" data-store="play" href="https://play.google.com/store/apps/details?id=com.bamaapps.brickswarm&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dgamepage%26utm_campaign%3Dbrickswarm" aria-label="Get BrickSwarm on Google Play"><img src="/google-play-badge.png" alt="Get it on Google Play" width="198" height="77"></a>
+      </div>
+      <p class="fine">Free to play, with optional ads and in-app purchases. No account needed.</p>
+    </div>
+    <div class="media"><div class="phone"><video src="/media/brickswarm-loop.mp4" poster="/media/brickswarm-loop.jpg" autoplay muted loop playsinline preload="metadata" aria-label="BrickSwarm gameplay: a swarm of balls breaking a pixel-art mushroom"></video></div></div>
+  </div>
+</div>
+
+<section class="rule">
+  <div class="wrap">
+    <p class="kicker">How a swarm starts</p>
+    <h2>From one ball to hundreds</h2>
+    <div class="steps">
+      <div class="step"><div class="brick b-gold"></div><h3>Gold splits</h3><p>Hit a gold brick and every ball in play splits in three.</p></div>
+      <div class="step"><div class="brick b-blue"></div><h3>Blue adds</h3><p>Blue bricks release three more balls each. Chain them with the gold.</p></div>
+      <div class="step"><div class="brick b-swarm"></div><h3>The swarm takes over</h3><p>Keep them alive with your paddle, catch power-ups, and watch the wall disappear.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="rule">
+  <div class="wrap">
+    <p class="kicker">Ways to play</p>
+    <h2>Something new every time you open it</h2>
+    <div class="modes">
+      <div class="mode"><figure><img src="/media/shot-swarm.webp" width="540" height="960" alt="A pixel-art mushroom wall being broken by a swarm" loading="lazy"></figure><h3>Campaign</h3><p>30 hand-built pixel-art levels across five worlds, each ending in a boss. Then endless new walls.</p></div>
+      <div class="mode"><figure><img src="/media/shot-run.webp" width="540" height="960" alt="Swarm Run: stage cleared, pick one of three upgrades" loading="lazy"></figure><h3>Swarm Run</h3><p>Eight stages on one set of lives. Pick an upgrade after each, then take on the boss.</p></div>
+      <div class="mode"><figure><img src="/media/shot-level.webp" width="540" height="960" alt="A blue wall breaking apart under dozens of balls" loading="lazy"></figure><h3>Daily Swarm</h3><p>A new wall every day for everyone, paying double coins, with a streak that grows.</p></div>
+      <div class="mode"><figure><img src="/media/shot-shop.webp" width="540" height="960" alt="The Shop with balls, paddles, trails and backdrops" loading="lazy"></figure><h3>Make it yours</h3><p>Paddles, balls, trails, break effects and backdrops, earned with the coins you win.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="rule" id="events">
+  <div class="wrap events">
+    <div>
+      <p class="kicker">Events</p>
+      <h2>Seasons change the game</h2>
+      <p class="lede" style="margin-top:18px">Each season brings limited looks earned with coins, and big weekends bring coin-pack sales. Events start on their own, no update needed.</p>
+    </div>
+    <ul class="ev-list" id="ev-list" aria-live="polite">
+      <li class="ev" style="--c1:#bfefff;--c2:#4da6ff"><i></i><div><h3>Winter</h3><p>Limited looks in the Shop</p></div><span class="when">Dec 1 – Jan 5</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="rule">
+  <div class="wrap">
+    <p class="kicker">Compete</p>
+    <h2>Same wall, everyone</h2>
+    <div class="duo">
+      <div><h3>Game Center on iPhone</h3><p>Leaderboards for Daily Swarm, Swarm Run, the weekly run and total stars.</p></div>
+      <div><h3>Play Games on Android</h3><p>The same four leaderboards, plus achievements and cloud save across your phones.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="final rule">
+  <div class="wrap">
+    <h2>Start the swarm</h2>
+    <div class="stores">
+      <a class="apple" data-store="apple" href="https://apps.apple.com/app/apple-store/id6818685656?ct=website-gamepage" aria-label="Download BrickSwarm on the App Store"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="156" height="52" loading="lazy"></a>
+      <a class="gplay" data-store="play" href="https://play.google.com/store/apps/details?id=com.bamaapps.brickswarm&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dgamepage%26utm_campaign%3Dbrickswarm" aria-label="Get BrickSwarm on Google Play"><img src="/google-play-badge.png" alt="Get it on Google Play" width="198" height="77" loading="lazy"></a>
+    </div>
+  </div>
+</div>
 </main>
+
+<footer><div class="wrap">
+  <span>© <span id="y">2026</span> BamaApps LLC · Luverne, Alabama</span>
+  <nav aria-label="Legal"><a href="/brickswarm-privacy.html">BrickSwarm privacy</a><a href="/press/">Press kit</a><a href="mailto:hello@bamaappsllc.com">Support</a><a href="/">BamaApps</a></nav>
+</div></footer>
+
 <script>
-// Short link for bios and posts: bamaappsllc.com/brickswarm?s=tiktok
-// iPhone goes to the App Store, Android to Google Play, anything else sees both buttons.
-// s = source, m = medium (optional): the Play Store referrer and the App Store campaign, so each store counts installs per link.
-(function () {
-  var q = new URLSearchParams(location.search);
-  var source = (q.get('s') || 'bamaappsllc').replace(/[^\w.-]/g, '').slice(0, 40);
-  var medium = (q.get('m') || 'shortlink').replace(/[^\w.-]/g, '').slice(0, 40);
-  var ref = 'utm_source=' + source + '&utm_medium=' + medium + '&utm_campaign=brickswarm';
-  var url = 'https://play.google.com/store/apps/details?id=com.bamaapps.brickswarm&referrer=' + encodeURIComponent(ref);
-  document.getElementById('play').href = url;
-  // App Store campaign: ct shows the source under App Analytics > Sources (Campaigns).
-  var appStore = 'https://apps.apple.com/app/apple-store/id6818685656?ct=' + encodeURIComponent(source + '-' + medium).slice(0, 40);
-  document.getElementById('ios').href = appStore;
-  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var android = /Android/.test(navigator.userAgent);
-  if (ios) { document.getElementById('msg').textContent = 'One ball becomes a swarm. Opening the App Store…'; location.replace(appStore); }
-  else if (android) { document.getElementById('msg').textContent = 'One ball becomes a swarm. Opening Google Play…'; location.replace(url); }
+document.getElementById('y').textContent = new Date().getFullYear();
+/* keep the short-link source on the store badges when the page shows on a computer */
+if (window.__bsLinks) document.querySelectorAll('[data-store]').forEach(a => { a.href = a.dataset.store === 'apple' ? __bsLinks.apple : __bsLinks.play; });
+/* events: the same file the game reads, so the page and the game always agree */
+(async function () {
+  try {
+    const d = await (await fetch('events.json', { cache: 'no-cache' })).json();
+    const today = new Date().toISOString().slice(0, 10);
+    const fmt = s => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const items = [...(d.events || []).map(e => ({ ...e, kind: 'Limited looks in the Shop' })),
+                   ...(d.sales || []).map(e => ({ ...e, kind: `+${Math.round((e.bonus || 0) * 100)}% coins on every pack` }))]
+      .filter(e => e.end >= today).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 4);
+    if (!items.length) return;
+    const ul = document.getElementById('ev-list'); ul.textContent = '';
+    for (const e of items) {
+      const live = e.start <= today;
+      const li = document.createElement('li'); li.className = 'ev' + (live ? ' live' : '');
+      li.style.setProperty('--c1', (e.cols || [])[0] || '#ff3d9a'); li.style.setProperty('--c2', (e.cols || [])[1] || '#39ff88');
+      li.innerHTML = '<i></i><div><h3></h3><p></p></div><span class="when"></span>';
+      li.querySelector('h3').textContent = e.name; li.querySelector('p').textContent = e.kind;
+      li.querySelector('.when').textContent = live ? 'Live now · until ' + fmt(e.end) : fmt(e.start) + ' – ' + fmt(e.end);
+      ul.appendChild(li);
+    }
+  } catch (e) { /* the static Winter row stays */ }
 })();
 </script>
 </body>
