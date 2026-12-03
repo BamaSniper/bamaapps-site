@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07051A">
 <title>BrickSwarm | One ball becomes a swarm. Free on iPhone and Android</title>
-<meta name="description" content="BrickSwarm is a free neon brick-breaker for iPhone and Android. Gold bricks split every ball, blue bricks release more, until hundreds of balls tear through pixel-art walls. Swarm Run, Daily Swarm and seasonal events.">
+<meta name="description" content="BrickSwarm is a free neon brick-breaker for iPhone and Android. Gold bricks split every ball, blue bricks release more, until hundreds of balls tear through pixel-art walls. Swarm Run, Daily Swarm, a level editor and seasonal events.">
 <link rel="canonical" href="https://bamaappsllc.com/brickswarm/">
 <meta name="apple-itunes-app" content="app-id=6818685656">
 <meta property="og:type" content="website">
@@ -70,8 +70,8 @@ h1,h2,h3{font-family:Orbitron,var(--display);letter-spacing:0}
 .b-swarm{background:radial-gradient(circle,#fff 0 2.5px,transparent 3px) 0 0/12px 12px;box-shadow:none;filter:drop-shadow(0 0 6px var(--green))}
 
 /* modes with screenshots */
-.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:44px}
-.mode{display:grid;gap:14px}
+.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:44px}
+.mode{display:grid;gap:14px;align-content:start}
 .mode figure{margin:0;border-radius:22px;overflow:hidden;border:1px solid var(--line);aspect-ratio:9/16;background:#0b0826}
 .mode figure img{width:100%;height:100%;object-fit:cover}
 .mode h3{font-size:17px}
@@ -95,7 +95,8 @@ h1,h2,h3{font-family:Orbitron,var(--display);letter-spacing:0}
 .final h2{font-size:clamp(34px,5.5vw,64px);margin-bottom:28px;text-shadow:0 0 30px rgba(255,61,154,.45)}
 .final .stores{justify-content:center}
 
-@media (max-width:980px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:980px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){
   .hero .wrap{grid-template-columns:1fr}.hero .media{justify-self:center}
   .steps,.duo,.events{grid-template-columns:1fr}
@@ -151,6 +152,7 @@ h1,h2,h3{font-family:Orbitron,var(--display);letter-spacing:0}
       <div class="mode"><figure><img src="/media/shot-swarm.webp" width="540" height="960" alt="A pixel-art mushroom wall being broken by a swarm" loading="lazy"></figure><h3>Campaign</h3><p>30 hand-built pixel-art levels across five worlds, each ending in a boss. Then endless new walls.</p></div>
       <div class="mode"><figure><img src="/media/shot-run.webp" width="540" height="960" alt="Swarm Run: stage cleared, pick one of three upgrades" loading="lazy"></figure><h3>Swarm Run</h3><p>Eight stages on one set of lives. Pick an upgrade after each, then take on the boss.</p></div>
       <div class="mode"><figure><img src="/media/shot-level.webp" width="540" height="960" alt="A blue wall breaking apart under dozens of balls" loading="lazy"></figure><h3>Daily Swarm</h3><p>A new wall every day for everyone, paying double coins, with a streak that grows.</p></div>
+      <div class="mode"><figure><img src="/media/shot-editor.webp" width="540" height="960" alt="The level editor with a pixel-art invader drawn in bricks" loading="lazy"></figure><h3>Level editor</h3><p>Draw your own wall, play it, and send friends a link that opens it right in the game.</p></div>
       <div class="mode"><figure><img src="/media/shot-shop.webp" width="540" height="960" alt="The Shop with balls, paddles, trails and backdrops" loading="lazy"></figure><h3>Make it yours</h3><p>Paddles, balls, trails, break effects and backdrops, earned with the coins you win.</p></div>
     </div>
   </div>
